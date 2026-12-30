@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="./css/style.css">
+    <!-- Bootstarp 5 CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <title>Product Catalog | DummyJSON Store</title>
+</head>
+
+<body>
+    <!-- NavBar -->
+    <nav class="navbar navbar-expanded-lg navbar-dark bg-dark shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="productList.html">
+                <i class="fa-solid fa-bag-shopping text-info me-2">ShopEase Store</i>
+            </a>
+            <span class="navbar-text text-light small" id="totalCountBadge">
+                Loading products...
+            </span>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Filter, Search & Sort Controls Cards -->
+        <div class="card shadow-sm border-0 rounded-4 p-3 mb-4">
+            <div class="row g-3 align-items-center">
+                <!-- Search Input -->
+                <div class="col-12 col-md-5">
+                    <form id="searchForm" class="input-group">
+                        <input type="text" id="searchInput" class="form-control"
+                            placeholder="Search products by keyword...">
+                        <button class="btn btn-primary" type="submit">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Categories Dropdown -->
+                <div class="col-12 col-sm-6 col-md-4">
+                    <select id="categorySelect" class="form-select">
+                        <option value="all">All Categories</option>
+                    </select>
+                </div>
+
+                <!-- Sorting Dropdown -->
+                <div class="col-12 col-sm-6 col-md-3">
+                    <select id="sortSelect" class="form-select">
+                        <option value="">Sort By: Default</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="title-asc">Title: A to Z</option>
+                        <option value="title-desc">Title: Z to A</option>
+                        <option value="rating-desc">Rating: Hign to Low</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Spinner -->
+        <div class="text-center my-5" id="loader" style="display: none;">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visully-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2 fw-semibold">Fetching products...</p>
+        </div>
+
+        <!-- Error / Empty Message -->
+        <div id="statusAlert" class="alert alert-warning text-center" style="display: none;"></div>
+
+        <!-- Product Card Grid -->
+        <div class="row g-4" id="productGrid"></div>
+
+        <!-- Pagination Controls -->
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center mt-5 pt-3 border-top gap-3"
+            id="paginationBar">
+            <span class="text-muted fw-semibold" id="pageInfoText">Page 1 of 1</span>
+            <nav>
+                <ul class="pagination mb-0">
+                    <li class="page-item" id="prevPageItem">
+                        <button class="page-link" id="prevBtn">
+                            <i class="fa-solid fa-chevron-left"></i> Previous
+                        </button>
+                    </li>
+                    <li class="page-item active">
+                        <span class="page-link" id="activePageBadge">1</span>
+                    </li>
+                    <li class="page-item" id="nextPageItem">
+                        <button class="page-link" id="nextBtn">
+                            Next <i class="fa-solid fa-chevron-right ms-1"></i>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+    </div>
+
+    <script src="./js/script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstarp 5 CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.9/css/bootstrap.min.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.3.1/css/all.min.css">
+    <title>Product Details | ShopEase Store</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #f8fafc;
+            font-family: sans-serif;
+        }
+        .main-product-img {
+            width: 100%;
+            height: 380px;
+            object-fit: contain;
+            background-color: #ffffff;
+            border-radius: 14px;
+            padding: 15px;
+        }
+        .thumb-img {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 10px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            background-color: #ffffff;
+            transition: border-color 0.2s transform 0.15s;
+        }
+        .thumb-img:hover,
+        .thumb-img.active-thumb {
+            border-color: #0d6efd;
+            transform: scale(1.05);
+        }
+        .qr-img {
+            width: 95px;
+            height: 95px;
+            object-fit: contain;
+        }
+    </style>
+</head>
+
+<body>  
+    <!-- NavBar -->
+    <nav class="navbar navbar-expanded-lg navbar-dark bg-dark shadow-sm sticky-top">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="productList.html">
+                <i class="fa-solid fa-bag-shopping text-info me-2">ShopEase Store</i>
+            </a>
+            <a href="productList.html" class="btn btn-outline-light btn-sm">
+                <i class="fa-solid fa-arrow-left me-1"></i> Back to Products
+            </a>
+        </div>
+    </nav>
+
+    <div class="container py-4">
+        <!-- Loading spinner -->
+        <div id="loader" class="text-center my-5">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visully-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-2 fw-semibold">Loading Product detail...</p>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="errorAlert" class="alert alert-danger text-center" style="display: none;"></div>
+
+        <!-- Dynamic Product detail container -->
+        <div id="productDetailsContainer" style="display: none;"></div>
+
+    </div>
+
+    <script>
+        // 1. Read Product ID from URL query parameter (?id=...)
+        const params = new URLSearchParams(window.location.search);
+
+        const productId = params.get("id");
+
+        const loader = document.getElementById("loader");
+        const errorAlert = document.getElementById("errorAlert");
+        const detailsContainer = document.getElementById("productDetailsContainer");
+
+        // 2. Fetch Single product details
+        async function getSingleProduct(id) {
+            if (!id) {
+                loader.style.display = "none";
+                errorAlert.innerText = "No product ID provided in the URL. Please select a product form the catalog.";
+                errorAlert.style.display = "block";
+                return;
+            }
+            try {
+                const res = await fetch(`https://dummyjson.com/products/${id}`)
+
+                if (!res.ok) throw new Error(`Product Not Found. (Status: ${res.status})`);
+
+                const product = await res.json();
+
+                renderProductDetails(product);
+
+                detailsContainer.style.display = "block";
+
+            } catch (err) {
+                errorAlert.innerText = `Error: ${err.message}`;
+                errorAlert.style.display = "block";
+            } finally {
+                loader.style.display = "none";
+            }
+        }
+
+        // 3. Render complete Product Page
+        function renderProductDetails(p) {
+            document.title = `${p.title} | ShopEase Store`;
+
+            // Generate image gallery thumbnail
+            const thumbnailsHTML = (p.images || [p.thumbnail])
+                .map((imgUrl, index) => `
+                    <img src="${imgUrl}" alt="Thumbnail ${index + 1}" class="thumb-img shadow-sm ${index === 0 ? "active-thumb" : ""}"
+                        onclick="switchMainImage(this, '${imgUrl}')">
+                `)
+                .join("");
+            
+            // generate tag badges
+            const tagsHTML = (p.tags || []) 
+                .map((tag) => `<span class="badge bg-secondary-subtle text-secondary me-1">#${tag}</span>`)
+                .join("");
+
+            // Customer Reviews Cards
+            const reviewsHTML = (p.reviews || p.reviews.length > 0) ? p.reviews.map((rev) => `
+                <div class="col-12 col-md-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-3">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-item-center mb-2">
+                                <h6 class="fw-bold mb-0">${rev.reviewerName}</h6>
+                                <span class="badge bg-warning text-dark">
+                                    <i class="fa-solid fa-star"></i> ${rev.rating} / 5
+                                </span>
+                            </div>
+                            <p class="text-muted small mb-2">"${rev.comment}"</p>
+                            <small class="text-secondary d-block">
+                                <i class="fa-regular fa-calendar me-1"></i>
+                                ${new Date(rev.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            `).join("") 
+            : `<p class="text-muted">No Customer reviews yet.</p>`;
+        
+            const stockBadgeClass = p.availabilityStatus === "In Stock"
+                ? "bg-success-subtle text-success"
+                : "bg-warning-subtle text-warning";
+            
+            const qrHTML = p.meta?.qrCode ? `
+                <div class="d-flex align-items-center gap-3 p-3 border rounded-3 bg-white">
+                    <img src="${p.meta.qrCode}" alt="QR Code" class="qr-img">
+                    <div class="small text-muted">
+                        <div class="fw-bold text-dark">Product Verification QR</div>
+                        <div>Barcode: ${p.meta.barcode}</div>
+                        <div>Updated: ${new Date(p.meta.updatedAt).toLocaleDateString()}</div>
+                    </div>
+                </div>` : "";
+
+            detailsContainer.innerHTML = `
+                <div class="card border-0 shadow-sm rounded-4 p-4 mb-4">
+                    <div class="row g-4 align-items-start">
+                        <div class="col-12 col-lg-5 text-center">
+                            <img id="mainProductImg" src="${p.images?.[0] || p.thumbnail}" alt="${p.title}" class="main-product-img border mb-3">
+                            <div class="d-flex justify-content-center gap-2 flex-wrap">
+                                ${thumbnailsHTML}
+                            </div>
+                        </div>
+
+                        <div class="col-12 col-lg-7">
+                            <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                                <span class="badge bg-primary text-uppercase">${p.category}</span>
+                                <span class="badge ${stockBadgeClass}">${p.availabilityStatus} (${p.stock} left)</span>
+                                ${p.brand ? `<span class="badge bg-dark-subtle text-dark">Brand: ${p.brand}</span>` : ""}
+                            </div>
+
+                            <h2 class="fw-bold text-dark mb-2">${p.title}</h2>
+
+                            <div class="d-flex justify-content-center gap-3 mb-3">
+                                <span class="text-warning fw-bold">
+                                    <i class="fa-solid fa-star"></i> ${p.rating} / 5 Rating
+                                </span>
+                                <span class="text-muted small">SKU: <strong>${p.sku}</strong></span>
+                            </div>
+
+                            <div class="bg-light p-3 rounded-3 b-3 d-flex align-items-center gap-3">
+                                <span class="fs-2 fw-bold text-primary">$${p.price}</span>
+                                <span class="badge bg-danger fs-6">${p.discountPercentage}% OFF</span>
+                                <span class="text-muted ms-auto">Min. Order Qty: ${p.mimimumOrderQuantity || 1}</span>
+                            </div>
+
+                            <p class="text-secondary mb-3">${p.description}</p>
+
+                            <div class="mb-4">${tagsHTML}</div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-sm-6">
+                                    <div class="p-3 border rounded-3 bg-white h-100">
+                                        <h6 class="fw-bold mb-2"><i class="fa-solid fa-ruler-combined text-primary me-2"></i>Dimensions & Weight</h6>
+                                        <p class="small text-muted mb-1">Width: <strong>${p.dimensions?.width} cm</strong></p>
+                                        <p class="small text-muted mb-1">Height: <strong>${p.dimensions?.height} cm</strong></p>
+                                        <p class="small text-muted mb-1">Depth: <strong>${p.dimensions?.depth} cm</strong></p>
+                                        <p class="small text-muted mb-1">Weight: <strong>${p.weight} g</strong></p>
+                                    </div>
+                                </div>
+
+                                <div class="col-sm-6">
+                                    <div class="p-3 border rounded-3 bg-white h-100">
+                                        <div class="fw-bold mb-2"><i class="fa-solid fa-shield-halved text-success me-2"></i>Policies & Shipping</div>
+                                        <p class="small text-muted mb-1"><i class="fa-solid fa-certificate text-info me-1"></i> ${p.warrantyInformation}</p>
+                                        <p class="small text-muted mb-1"><i class="fa-solid fa-truck-fast text-primary me-1"></i> ${p.shippingInformation}</p>
+                                        <p class="small text-muted mb-1"><i class="fa-solid fa-rotate-left text-warning me-1"></i> ${p.returnPolicy}</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            ${qrHTML}
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card border-0 shadow-sm rounded-4 p-4">
+                    <div class="fs-5 fw-bold mb-3"><i class="fa-solid fa-comments text-primary me-2"></i>Customer Reviews (${p.reviews?.length || 0})</div>
+                    <div class="row g-3">${reviewsHTML}</div>
+                </div>
+            `;
+        }
+
+        function switchMainImage(thumbEl, imgUrl) {
+            document.getElementById("mainProductImg").src = imgUrl;
+            document.querySelectorAll(".thumb-img").forEach((img) => img.classList.remove("active-thumb"));
+            thumbEl.classList.add("active-thumb");
+        }
+
+        getSingleProduct(productId);
+    </script>
+</body>
+
+</html>
